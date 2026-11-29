@@ -1,16 +1,21 @@
 from pathlib import Path
+import hashlib
 import joblib
 import streamlit as st
 
 st.set_page_config(page_title="PromptShield", page_icon="🛡️")
 
 
+MODEL_PATH = Path(__file__).with_name("prompt_model.pkl")
+MODEL_VERSION = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()[:12]
+
+
 @st.cache_resource
-def load_model():
-    return joblib.load(Path(__file__).with_name("prompt_model.pkl"))
+def load_model(model_version):
+    return joblib.load(MODEL_PATH)
 
 
-model = load_model()
+model = load_model(MODEL_VERSION)
 st.title("PromptShield")
 st.write("Detect potential prompt injection and jailbreak attempts in English text.")
 
@@ -31,3 +36,5 @@ if submitted:
             st.success("Predicted benign")
 
 st.caption("TF-IDF + Linear SVM. Predictions can be incorrect. Submitted text is classified without executing it.")
+
+st.caption(f"Model version: {MODEL_VERSION}")
